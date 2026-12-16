@@ -12,6 +12,13 @@ export function errorHandler(
   _next: NextFunction // all 4 parameters are required for Express to treat this as an error handler
 ): void {
   if (err instanceof AppError) {
+    if (!err.isOperational) {
+      console.error(`[${err.name}]`, err.message, (err as { originalError?: unknown }).originalError);
+      res.status(500).json({
+        error: { name: 'InternalServerError', message: 'Something went wrong' },
+      });
+      return;
+    }
     res.status(err.statusCode).json({
       error: { name: err.name, message: err.message },
     });
@@ -24,3 +31,4 @@ export function errorHandler(
     error: { name: 'InternalServerError', message: 'Something went wrong' },
   });
 }
+
