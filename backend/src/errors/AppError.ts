@@ -47,3 +47,10 @@ export class OutOfStockError extends ConflictError {
     super(`${productName} is out of stock`);
   }
 }
+
+// Disk or JSON problems are bugs or infrastructure failures, not user mistakes
+export class StorageError extends AppError {
+  constructor(message: string, public readonly originalError?: unknown) {
+    super(message, 500, false);
+  }
+}
