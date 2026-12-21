@@ -1,7 +1,10 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
-import { OutOfStockError } from './errors/index.js';
+import { ProductRepository } from './repositories/ProductRepository.js';
+import { ProductService } from './services/index.js';
+import { ProductController } from './controllers/ProductController.js';
+import { createProductRouter } from './routes/productRoutes.js';
 
 export class App {
   public readonly instance: Application;
@@ -23,13 +26,13 @@ export class App {
       res.json({ status: 'ok', timestamp: new Date().toISOString() });
     });
 
-    // TEMPORARY: remove after verifying
-    this.instance.get('/api/test-error', () => {
-      throw new OutOfStockError('Wireless Mouse');
-    });
+    // Compose the layers: repository -> service -> controller -> router
+    const productRepository = new ProductRepository();
+    const productService = new ProductService(productRepository);
+    const productController = new ProductController(productService);
+    this.instance.use('/api/products', createProductRouter(productController));
   }
 
-  // Must be registered AFTER all routes
   private configureErrorHandling(): void {
     this.instance.use(notFoundHandler);
     this.instance.use(errorHandler);

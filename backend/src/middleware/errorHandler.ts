@@ -11,6 +11,12 @@ export function errorHandler(
   res: Response,
   _next: NextFunction // all 4 parameters are required for Express to treat this as an error handler
 ): void {
+    if (err instanceof SyntaxError && 'body' in err) {
+    res.status(400).json({
+      error: { name: 'ValidationError', message: 'Invalid JSON in request body' },
+    });
+    return;
+  }
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       error: { name: err.name, message: err.message },
